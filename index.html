@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Valentine 💖</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overscroll-behavior:none; }
+body { background: linear-gradient(135deg,#ff0844,#ff2d55,#b721ff); overflow:hidden; color:white; touch-action:manipulation; }
+
+/* Floating hearts */
+.heart { position:fixed; font-size:22px; animation:floatUp linear infinite; pointer-events:none; z-index:1; will-change:transform,opacity; }
+@keyframes floatUp { from { transform: translateY(110svh) scale(0.7); opacity:0; } to { transform: translateY(-20svh) scale(1.2); opacity:1; } }
+
+/* Layout */
+.container { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:18px; z-index:10; }
+.name { font-size:clamp(2.6rem,8vw,3.2rem); font-weight:900; text-shadow:0 0 12px #ff2d55,0 0 28px #ff0844,0 0 55px #b721ff; animation:pulse 1.6s infinite alternate; }
+@keyframes pulse { from {transform:scale(1);} to {transform:scale(1.08);} }
+h1 { margin:16px 0 28px; font-size:clamp(1.6rem,5vw,2rem); line-height:1.3; font-weight:900; }
+
+/* Buttons */
+.buttons { position:relative; width:100%; max-width:320px; height:130px; }
+button { width:100%; padding:16px 0; font-size:1.25rem; font-weight:900; border-radius:60px; border:none; }
+#yesBtn { background: linear-gradient(45deg,#00ffcc,#00ff88); color:black; margin-bottom:18px; }
+#noBtn { background:#333; color:white; position:absolute; left:0; bottom:0; transition:transform 0.12s ease; touch-action:none; }
+
+/* Love screen */
+#loveScreen { display:none; }
+#loveScreen h2 { font-size:clamp(2rem,7vw,2.6rem); margin-bottom:16px; text-shadow:0 0 25px hotpink; }
+#loveScreen img { width:min(240px,75vw); border-radius:20px; box-shadow:0 15px 35px rgba(0,0,0,0.4); }
+
+/* Graffiti */
+.graffiti { position:fixed; font-size:1.9rem; font-weight:900; color:hsl(var(--h),100%,65%); transform:rotate(var(--r)); opacity:0.9; pointer-events:none; will-change:transform; }
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2023/03/29/audio_39b5a5c4a0.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="main">
+  <div class="name">HARAM BABY</div>
+  <h1>WILL YOU BE MY VALENTINE? 💖</h1>
+
+  <div class="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+</div>
+
+<div class="container" id="loveScreen">
+  <h2>💥 I KNEW YOU LOVE ME 💥</h2>
+  <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Love Dance">
+</div>
+
+<script>
+/* Play music on first touch */
+document.addEventListener("touchstart", () => { 
+  const m = document.getElementById("music"); m.volume=0.7; m.play().catch(()=>{}); 
+}, { once:true });
+
+/* Floating hearts */
+setInterval(()=>{
+  const h = document.createElement("div");
+  h.className="heart"; h.textContent="💖"; 
+  h.style.left = Math.random()*100+"vw";
+  h.style.animationDuration = 4+Math.random()*4+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),9000);
+}, 320);
+
+/* Smooth escaping NO button */
+const noBtn = document.getElementById("noBtn");
+let noX=0, noY=0; // Current position
+noBtn.style.transform = `translate(${noX}px,${noY}px)`;
+
+function moveNoSmooth(touchX, touchY){
+  const btnRect = noBtn.getBoundingClientRect();
+  const btnCenterX = btnRect.left + btnRect.width/2;
+  const btnCenterY = btnRect.top + btnRect.height/2;
+  const dx = btnCenterX - touchX;
+  const dy = btnCenterY - touchY;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+
+  if(dist<100){ // Only move if finger is close
+    const speed = 8; // Adjust speed
+    noX += dx/dist * speed;
+    noY += dy/dist * speed;
+
+    // Keep inside screen
+    const maxX = window.innerWidth - btnRect.width;
+    const maxY = window.innerHeight - btnRect.height;
+    noX = Math.max(0, Math.min(maxX, noX));
+    noY = Math.max(0, Math.min(maxY, noY));
+
+    noBtn.style.transform = `translate(${noX}px,${noY}px) rotate(${Math.random()*360}deg) scale(${0.6+Math.random()*0.4})`;
+  }
+}
+
+// Touch & mouse tracking
+document.addEventListener("touchmove", e => moveNoSmooth(e.touches[0].clientX, e.touches[0].clientY), {passive:true});
+document.addEventListener("mousemove", e => moveNoSmooth(e.clientX, e.clientY));
+
+/* YES action */
+document.getElementById("yesBtn").addEventListener("click",()=>{
+  document.getElementById("main").style.display="none";
+  document.getElementById("loveScreen").style.display="flex";
+
+  for(let i=0;i<40;i++){
+    const g=document.createElement("div");
+    g.className="graffiti"; g.textContent="💘 LOVE 💘";
+    g.style.left=Math.random()*100+"vw";
+    g.style.top=Math.random()*100+"svh";
+    g.style.setProperty("--h",Math.random()*360);
+    g.style.setProperty("--r",Math.random()*360+"deg");
+    document.body.appendChild(g);
+  }
+});
+</script>
+
+</body>
+</html>
